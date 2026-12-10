@@ -1,12 +1,33 @@
 body {
-    background-color: black;
-    font-family: Verdana, Geneva, Tahoma, sans-serif;
+  background-color: #000000;
+  font-family: Arial, Helvetica, sans-serif;
 }
 
-.commonheader {
-    /* background-color: #cccccc; */
-    border: 2px solid white;
-    position: absolute;
+.common {
+  color: #e63946;
+  padding: 20px;
+  margin: 20px auto;
+  max-width: 800px;
 }
 
+.header {
+  text-align: center;
+  border-bottom: 2px solid #e63946;
+}
 
+.mainbody {
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.bold {
+  color: #ff4d4d;
+  font-weight: bold;
+  text-align: center;
+  padding: 20px;
+}
+
+a {
+  color: #ff8080;
+}
+    
