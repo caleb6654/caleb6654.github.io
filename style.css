@@ -1,21 +1,19 @@
 body {
-  background-color: #000000;
+  background-color: rgb(28, 27, 27);
   font-family: Arial, Helvetica, sans-serif;
 }
 
-.common {
+.commonheader {
   color: #e63946;
   padding: 20px;
   margin: 20px auto;
   max-width: 800px;
 }
 
-.header {
+.main {
+  color: #ff4d4d;
   text-align: center;
   border-bottom: 2px solid #e63946;
-}
-
-.mainbody {
   font-size: 18px;
   line-height: 1.6;
 }
@@ -30,4 +28,3 @@ body {
 a {
   color: #ff8080;
 }
-    
