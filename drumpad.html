@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caleb's Drum Pad</title>
+<style>
+  /* ---------- Colors: change these to re-theme the whole page ---------- */
+  :root {
+    --bg: #000000;
+    --panel: #0b0404;
+    --red: #e63946;
+    --red-bright: #ff4d4d;
+    --red-soft: #ff8080;
+    --red-dim: #5a1218;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--red);
+    font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+    line-height: 1.5;
+  }
+
+  .wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 28px 20px 48px;
+  }
+
+  a { color: var(--red-soft); }
+
+  h1 {
+    margin: 0 0 4px;
+    font-size: 2.6rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--red-bright);
+  }
+
+  .intro { margin: 0 0 28px; color: var(--red-soft); max-width: 52ch; }
+
+  /* ---------- The pads ---------- */
+  .pads {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 640px;
+  gap: 18px;
+  margin-bottom: 32px;
+}
+
+  .pad {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 3px solid var(--red-dim);
+    background: radial-gradient(circle at 50% 38%, #1c0808, #050202 70%);
+    box-shadow: inset 0 0 0 7px #000, inset 0 0 0 9px var(--red-dim);
+    color: var(--red-soft);
+    font: inherit;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 90ms ease-out, background 90ms ease-out, box-shadow 90ms ease-out;
+  }
+
+  .pad .name { font-size: 1.05rem; font-weight: 700; }
+  .pad .key  { font-size: 0.85rem; opacity: 0.85; }
+
+  .pad.hit {
+    background: var(--red);
+    color: #000;
+    border-color: var(--red-bright);
+    transform: scale(0.96);
+    box-shadow: inset 0 0 0 7px #000, inset 0 0 0 9px var(--red-bright), 0 0 28px rgba(255, 77, 77, 0.55);
+  }
+
+  /* Cymbals get a thinner rim so they read differently from drums */
+  .pad.cymbal { box-shadow: inset 0 0 0 4px #000, inset 0 0 0 5px var(--red-dim); }
+  .pad.cymbal.hit { box-shadow: inset 0 0 0 4px #000, inset 0 0 0 5px var(--red-bright), 0 0 28px rgba(255, 77, 77, 0.55); }
+
+  :focus-visible { outline: 3px solid var(--red-soft); outline-offset: 3px; }
+
+  /* ---------- Control panels ---------- */
+  .panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--red-dim);
+    border-radius: 10px;
+    padding: 20px;
+  }
+
+  .panel h2 {
+    margin: 0 0 14px;
+    font-size: 1.25rem;
+    color: var(--red-bright);
+  }
+
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .row:last-child { margin-bottom: 0; }
+
+  button.ctl {
+    font: inherit;
+    font-weight: 700;
+    padding: 9px 18px;
+    border-radius: 8px;
+    border: 2px solid var(--red);
+    background: transparent;
+    color: var(--red-bright);
+    cursor: pointer;
+  }
+  button.ctl:hover { background: #1c0808; }
+  button.ctl:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.ctl.active { background: var(--red); color: #000; }
+
+  label { color: var(--red-soft); }
+
+  input[type="range"] { accent-color: var(--red); flex: 1; min-width: 120px; }
+
+  select {
+    font: inherit;
+    background: #000;
+    color: var(--red-soft);
+    border: 2px solid var(--red-dim);
+    border-radius: 6px;
+    padding: 4px 8px;
+  }
+
+  .status { margin: 0; min-height: 1.5em; color: var(--red-soft); }
+
+  .bpm-value { min-width: 4ch; font-weight: 700; color: var(--red-bright); }
+
+  .beats { display: flex; gap: 8px; }
+  .beat {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--red-dim);
+    background: transparent;
+  }
+  .beat.on { background: var(--red); border-color: var(--red-bright); }
+
+  .back { display: inline-block; margin-top: 28px; }
+
+  @media (max-width: 640px) {
+    .pads { grid-template-columns: repeat(2, 1fr); }
+    .panels { grid-template-columns: 1fr; }
+    h1 { font-size: 2.1rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pad { transition: none; }
+    .pad.hit { transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Drum Pad</h1>
+  <p class="intro">Tap a pad or use the keys on your keyboard to play. Record a pattern, loop it back, and play along with the metronome.</p>
+
+  <!-- Pads are created by the script below -->
+  <div class="pads" id="pads"></div>
+
+  <div class="panels">
+
+    <section class="panel">
+      <h2>Record and playback</h2>
+      <div class="row">
+        <button class="ctl" id="recBtn">Record</button>
+        <button class="ctl" id="playBtn" disabled>Play</button>
+        <label><input type="checkbox" id="loopChk" checked> Loop</label>
+      </div>
+      <p class="status" id="status" aria-live="polite">Press Record, then hit some pads.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Metronome</h2>
+      <div class="row">
+        <label for="bpm">Tempo</label>
+        <input type="range" id="bpm" min="40" max="220" value="100">
+        <span class="bpm-value" id="bpmOut">100</span>
+      </div>
+      <div class="row">
+        <label for="beatsSel">Beats per bar</label>
+        <select id="beatsSel">
+          <option>2</option><option>3</option><option selected>4</option>
+          <option>5</option><option>6</option><option>7</option>
+        </select>
+        <button class="ctl" id="metBtn">Start</button>
+      </div>
+      <div class="row">
+        <div class="beats" id="beats" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Volume</h2>
+      <div class="row">
+        <label for="volume">Master</label>
+        <input type="range" id="volume" min="0" max="1" step="0.01" value="0.8">
+      </div>
+    </section>
+
+  </div>
+
+  <a class="back" href="drumming.html">Back to my drumming page</a>
+
+</div>
+
+<script>
+/* =====================================================
+   1. PAD DEFINITIONS
+   Each pad has an id (used by the sound code), a label,
+   and a keyboard key. Add or rename pads here.
+   ===================================================== */
+const PADS = [
+  { id: "crash",   name: "Crash",     key: "q", cymbal: true },
+  { id: "ride",    name: "Ride",      key: "w", cymbal: true },
+  { id: "tom1",    name: "Tom 1",     key: "e" },
+  { id: "tom2",    name: "Tom 2",     key: "r" },
+  { id: "hatC",    name: "Hi-hat",    key: "a", cymbal: true },
+  { id: "hatO",    name: "Open hat",  key: "s", cymbal: true },
+  { id: "snare",   name: "Snare",     key: "d" },
+  { id: "kick",    name: "Kick",      key: "f" },
+  { id: "tamb",    name: "Tambourine", key: "g", cymbal: true }
+];
+
+/* =====================================================
+   2. AUDIO SETUP
+   Browsers only allow sound after a user action, so the
+   audio engine is created on the first tap or key press.
+   ===================================================== */
+let ctx = null, master = null, noiseBuf = null;
+
+function initAudio() {
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = parseFloat(volumeEl.value);
+    master.connect(ctx.destination);
+
+    // One second of random noise, reused for snares and cymbals
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  if (ctx.state === "suspended") ctx.resume();
+}
+
+/* =====================================================
+   3. SOUND BUILDING BLOCKS
+   Every drum is made from two ingredients:
+   - a tone (an oscillator that drops in pitch), and/or
+   - a burst of filtered noise.
+   Each fades out quickly, which is what makes it a "hit".
+   ===================================================== */
+function toneHit(t, out, type, startHz, endHz, dur, vol) {
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(startHz, t);
+  osc.frequency.exponentialRampToValueAtTime(endHz, t + dur * 0.5);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  osc.connect(g);
+  g.connect(out);
+  osc.start(t);
+  osc.stop(t + dur + 0.05);
+}
+
+function noiseHit(t, out, filterType, hz, dur, vol, q) {
+  const src = ctx.createBufferSource();
+  src.buffer = noiseBuf;
+  src.loop = true;
+  const filter = ctx.createBiquadFilter();
+  filter.type = filterType;
+  filter.frequency.value = hz;
+  filter.Q.value = q || 1;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  src.connect(filter);
+  filter.connect(g);
+  g.connect(out);
+  src.start(t);
+  src.stop(t + dur + 0.05);
+}
+
+/* Each voice takes: t = when to play (audio clock), out = where to send it */
+const voices = {
+  kick(t, out)  { toneHit(t, out, "sine", 160, 42, 0.45, 1.0); },
+  snare(t, out) { noiseHit(t, out, "highpass", 1800, 0.2, 0.8);
+                  toneHit(t, out, "triangle", 230, 120, 0.12, 0.6); },
+  tom1(t, out)  { toneHit(t, out, "sine", 230, 110, 0.4, 0.9); },
+  tom2(t, out)  { toneHit(t, out, "sine", 165, 80, 0.45, 0.9); },
+  hatC(t, out)  { noiseHit(t, out, "highpass", 7000, 0.06, 0.5); },
+  hatO(t, out)  { noiseHit(t, out, "highpass", 7000, 0.35, 0.45); },
+  crash(t, out) { noiseHit(t, out, "highpass", 4500, 2.0, 0.5);
+                  noiseHit(t, out, "bandpass", 8000, 0.9, 0.35, 0.5); },
+  ride(t, out)  { noiseHit(t, out, "bandpass", 9000, 0.9, 0.25, 2);
+                  [523, 1047, 1568, 2093].forEach(hz => toneHit(t, out, "sine", hz, hz, 0.6, 0.12)); },
+ tamb(t, out)  { noiseHit(t, out, "bandpass", 6500, 0.45, 0.45, 1.5);
+                  noiseHit(t + 0.045, out, "bandpass", 7500, 0.18, 0.4, 1.5);
+                  [3900, 5200, 6800].forEach(hz => toneHit(t, out, "square", hz, hz, 0.12, 0.05)); }
+};
+
+/* =====================================================
+   4. BUILD THE PADS AND HANDLE HITS
+   ===================================================== */
+const padsEl = document.getElementById("pads");
+const padEls = {};
+const keyMap = {};
+
+PADS.forEach(p => {
+  const btn = document.createElement("button");
+  btn.className = "pad" + (p.cymbal ? " cymbal" : "");
+  btn.innerHTML = '<span class="name">' + p.name + '</span><span class="key">Key: ' + p.key.toUpperCase() + '</span>';
+  btn.setAttribute("aria-label", p.name + ", key " + p.key.toUpperCase());
+
+  // pointerdown fires instantly on both mouse and touch, which feels better than click
+  btn.addEventListener("pointerdown", e => { e.preventDefault(); hit(p.id); });
+  // keep Enter/Space working for keyboard users who tab to a pad
+  btn.addEventListener("click", e => { if (e.detail === 0) hit(p.id); });
+
+  padsEl.appendChild(btn);
+  padEls[p.id] = btn;
+  keyMap[p.key] = p.id;
+});
+
+function flash(id) {
+  const el = padEls[id];
+  el.classList.add("hit");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("hit"), 110);
+}
+
+function hit(id) {
+  initAudio();
+  voices[id](ctx.currentTime, master);
+  flash(id);
+  if (recording) events.push({ id: id, t: ctx.currentTime - recStart });
+}
+
+document.addEventListener("keydown", e => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  const id = keyMap[e.key.toLowerCase()];
+  if (id) hit(id);
+});
+
+/* =====================================================
+   5. RECORD AND PLAYBACK
+   While recording, every hit is saved with its time since
+   recording began. Playback replays those times using the
+   audio clock, which is far more accurate than setTimeout.
+   ===================================================== */
+const recBtn = document.getElementById("recBtn");
+const playBtn = document.getElementById("playBtn");
+const loopChk = document.getElementById("loopChk");
+const statusEl = document.getElementById("status");
+
+let recording = false, recStart = 0, recLen = 0, events = [];
+let playing = false, playToken = 0, playBus = null, loopTimer = null, flashTimers = [];
+
+recBtn.addEventListener("click", () => {
+  initAudio();
+  if (recording) {
+    recording = false;
+    recLen = Math.max(0.5, ctx.currentTime - recStart);
+    recBtn.textContent = "Record";
+    recBtn.classList.remove("active");
+    playBtn.disabled = events.length === 0;
+    statusEl.textContent = events.length
+      ? "Recorded " + events.length + " hits over " + recLen.toFixed(1) + " seconds. Press Play."
+      : "Nothing recorded. Press Record and hit some pads.";
+  } else {
+    stopPlayback();
+    events = [];
+    recording = true;
+    recStart = ctx.currentTime;
+    recBtn.textContent = "Stop recording";
+    recBtn.classList.add("active");
+    playBtn.disabled = true;
+    statusEl.textContent = "Recording. Hit some pads, then press Stop recording.";
+  }
+});
+
+playBtn.addEventListener("click", () => {
+  if (playing) stopPlayback(); else startPlayback();
+});
+
+function startPlayback() {
+  if (!events.length) return;
+  initAudio();
+  playing = true;
+  playBtn.textContent = "Stop";
+  playBtn.classList.add("active");
+  playBus = ctx.createGain();     // all playback goes through one bus so we can cut it off instantly
+  playBus.connect(master);
+  const token = ++playToken;
+
+  const runPass = start => {
+    if (!playing || token !== playToken) return;
+    events.forEach(ev => {
+      voices[ev.id](start + ev.t, playBus);
+      const delay = (start + ev.t - ctx.currentTime) * 1000;
+      flashTimers.push(setTimeout(() => flash(ev.id), Math.max(0, delay)));
+    });
+    const next = start + recLen;
+    const wait = Math.max(0, (next - ctx.currentTime) * 1000);
+    if (loopChk.checked) {
+      loopTimer = setTimeout(() => runPass(next), Math.max(0, wait - 200));
+    } else {
+      loopTimer = setTimeout(stopPlayback, wait + 300);
+    }
+  };
+  runPass(ctx.currentTime + 0.05);
+}
+
+function stopPlayback() {
+  if (!playing) return;
+  playing = false;
+  clearTimeout(loopTimer);
+  flashTimers.forEach(clearTimeout);
+  flashTimers = [];
+  if (playBus) { playBus.disconnect(); playBus = null; }
+  playBtn.textContent = "Play";
+  playBtn.classList.remove("active");
+}
+
+/* =====================================================
+   6. METRONOME
+   A short timer checks every 25 ms and schedules any
+   clicks due in the next 0.12 seconds on the audio clock.
+   This "look ahead" approach keeps the tempo steady.
+   ===================================================== */
+const bpmEl = document.getElementById("bpm");
+const bpmOut = document.getElementById("bpmOut");
+const beatsSel = document.getElementById("beatsSel");
+const beatsEl = document.getElementById("beats");
+const metBtn = document.getElementById("metBtn");
+
+let metOn = false, nextClick = 0, beatIdx = 0, metTimer = null;
+let beatsPerBar = 4;
+
+function buildBeatDots() {
+  beatsEl.innerHTML = "";
+  for (let i = 0; i < beatsPerBar; i++) {
+    const d = document.createElement("div");
+    d.className = "beat";
+    beatsEl.appendChild(d);
+  }
+}
+
+function lightBeat(i) {
+  const dots = beatsEl.children;
+  if (!dots[i]) return;
+  dots[i].classList.add("on");
+  setTimeout(() => dots[i] && dots[i].classList.remove("on"), 110);
+}
+
+function clickAt(t, accent) {
+  toneHit(t, master, "square", accent ? 1500 : 1000, accent ? 1500 : 1000, 0.04, accent ? 0.35 : 0.2);
+}
+
+function scheduleClicks() {
+  while (nextClick < ctx.currentTime + 0.12) {
+    const idx = beatIdx % beatsPerBar;
+    clickAt(nextClick, idx === 0);
+    const delay = (nextClick - ctx.currentTime) * 1000;
+    setTimeout(() => lightBeat(idx), Math.max(0, delay));
+    nextClick += 60 / parseFloat(bpmEl.value);
+    beatIdx++;
+  }
+}
+
+metBtn.addEventListener("click", () => {
+  initAudio();
+  if (metOn) {
+    metOn = false;
+    clearInterval(metTimer);
+    metBtn.textContent = "Start";
+    metBtn.classList.remove("active");
+  } else {
+    metOn = true;
+    beatIdx = 0;
+    nextClick = ctx.currentTime + 0.05;
+    metTimer = setInterval(scheduleClicks, 25);
+    metBtn.textContent = "Stop";
+    metBtn.classList.add("active");
+  }
+});
+
+bpmEl.addEventListener("input", () => { bpmOut.textContent = bpmEl.value; });
+
+beatsSel.addEventListener("change", () => {
+  beatsPerBar = parseInt(beatsSel.value, 10);
+  beatIdx = 0;
+  buildBeatDots();
+});
+
+buildBeatDots();
+
+/* =====================================================
+   7. VOLUME
+   ===================================================== */
+const volumeEl = document.getElementById("volume");
+volumeEl.addEventListener("input", () => {
+  if (master) master.gain.value = parseFloat(volumeEl.value);
+});
+</script>
+</body>
+</html>
